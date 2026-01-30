@@ -1,0 +1,131 @@
+*vue-expand-markuplint.txt*  HTML validation for Vue Single File Components
+
+Author:  nagashimam <masato.ngsm@gmail.com>
+License: MIT
+
+==============================================================================
+CONTENTS                                  *vue-expand-markuplint-contents*
+
+  1. Introduction ..................... |vue-expand-markuplint-introduction|
+  2. Requirements ..................... |vue-expand-markuplint-requirements|
+  3. Installation ..................... |vue-expand-markuplint-installation|
+  4. Configuration .................... |vue-expand-markuplint-configuration|
+  5. Commands ......................... |vue-expand-markuplint-commands|
+  6. Functions ........................ |vue-expand-markuplint-functions|
+  7. Troubleshooting .................. |vue-expand-markuplint-troubleshooting|
+
+==============================================================================
+1. INTRODUCTION                         *vue-expand-markuplint-introduction*
+
+vue-expand-markuplint.nvim provides LSP integration for validating Vue Single
+File Components using markuplint. It converts Vue templates into HTML snapshots
+using Cartesian coverage and validates each permutation.
+
+Features:
+- Automatic LSP server detection
+- Real-time diagnostics for Vue files
+- Source location mapping to original .vue files
+- Integration with nvim-lspconfig
+
+==============================================================================
+2. REQUIREMENTS                         *vue-expand-markuplint-requirements*
+
+- Neovim >= 0.8.0
+- nvim-lspconfig (https://github.com/neovim/nvim-lspconfig)
+- Node.js >= 18.0.0
+- vue-expand-lsp server
+
+Install the LSP server with:
+>
+  npm install -g vue-expand-markuplint
+<
+
+==============================================================================
+3. INSTALLATION                         *vue-expand-markuplint-installation*
+
+Using lazy.nvim:
+>lua
+  {
+    'nagashimam/vue-expand-markuplint.nvim',
+    dependencies = { 'neovim/nvim-lspconfig' },
+    ft = 'vue',
+    opts = {},
+  }
+<
+
+Using packer.nvim:
+>lua
+  use {
+    'nagashimam/vue-expand-markuplint.nvim',
+    requires = { 'neovim/nvim-lspconfig' },
+    ft = 'vue',
+    config = function()
+      require('vue-expand-markuplint').setup()
+    end,
+  }
+<
+
+==============================================================================
+4. CONFIGURATION                       *vue-expand-markuplint-configuration*
+
+Call the setup function with optional configuration:
+>lua
+  require('vue-expand-markuplint').setup {
+    autostart = true,           -- Auto-start when opening Vue files
+    cmd = nil,                  -- Custom command (auto-detected if nil)
+    filetypes = { 'vue' },      -- File types to attach to
+    root_patterns = {           -- Patterns to find project root
+      'package.json',
+      '.git',
+    },
+    lsp_opts = {},              -- Additional lspconfig options
+  }
+<
+
+                                       *vue-expand-markuplint.defaults*
+Default configuration values:
+
+  autostart       `true`        Start LSP automatically
+  cmd             `nil`         Auto-detect server location
+  filetypes       `{'vue'}`     Attach to Vue files only
+  root_patterns   `{'package.json', '.git'}`
+
+==============================================================================
+5. COMMANDS                               *vue-expand-markuplint-commands*
+
+                                       *:VueExpandMarkuplintSetup*
+:VueExpandMarkuplintSetup
+  Manually setup the LSP server. Useful if autostart is disabled.
+
+                                       *:VueExpandMarkuplintHealth*
+:VueExpandMarkuplintHealth
+  Run health check to verify installation. Equivalent to
+  `:checkhealth vue-expand-markuplint`.
+
+==============================================================================
+6. FUNCTIONS                             *vue-expand-markuplint-functions*
+
+                                       *vue-expand-markuplint.setup()*
+vue-expand-markuplint.setup({opts})
+  Initialize the plugin with the given options. See
+  |vue-expand-markuplint-configuration| for available options.
+
+==============================================================================
+7. TROUBLESHOOTING                   *vue-expand-markuplint-troubleshooting*
+
+LSP server not starting:
+  1. Run `:checkhealth vue-expand-markuplint`
+  2. Verify installation: `which vue-expand-lsp`
+  3. Check `:LspInfo` for client status
+
+No diagnostics appearing:
+  1. Ensure `.markuplintrc` config exists in project
+  2. Check `:LspLog` for errors
+  3. Verify file is a `.vue` file
+
+Using with Volar:
+  vue-expand-markuplint can run alongside Volar. Both servers will attach to
+  Vue files and provide their respective features.
+
+==============================================================================
+vim:tw=78:ts=8:ft=help:norl:
